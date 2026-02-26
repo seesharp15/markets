@@ -1,0 +1,26 @@
+service: dev
+log_level: debug
+http:
+  addr: ":8080"
+nats:
+  url: "nats://nats:4222"
+  subject:
+    market_trades: "md.coinbase.>.trades"
+    order_book: "md.coinbase.>.l2"
+    candles: "md.coinbase.>.candles"
+    orders: "oms.orders"
+    fills: "oms.fills"
+    risk: "risk.violations"
+postgres:
+  dsn: "postgres://postgres:postgres@postgres:5432/markets?sslmode=disable"
+redis:
+  addr: "redis:6379"
+  password: ""
+  db: 0
+coinbase:
+  api_key: ""
+  api_secret: ""
+  passphrase: ""
+  websocket_url: "wss://advanced-trade-ws.coinbase.com"
+  rest_url: "https://api.coinbase.com"
+  products: ["BTC-USD","ETH-USD"]

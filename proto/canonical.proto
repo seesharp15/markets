@@ -1,0 +1,103 @@
+syntax = "proto3";
+package markets.v1;
+
+option go_package = "github.com/brianbarrecchia/markets/gen/go/markets/v1;marketsv1";
+
+message Timestamps {
+  int64 exchange_ts_ms = 1;
+  int64 ingest_ts_ms   = 2;
+  int64 process_ts_ms  = 3;
+  uint64 seq           = 4; // exchange sequence when available
+}
+
+message PriceLevel {
+  double price = 1;
+  double size  = 2;
+}
+
+message MarketTradeEvent {
+  string venue   = 1; // e.g., "coinbase"
+  string symbol  = 2; // canonical, e.g., "BTC-USD"
+  double price   = 3;
+  double size    = 4;
+  string side    = 5; // "buy" | "sell"
+  Timestamps ts  = 6;
+}
+
+message OrderBookUpdateEvent {
+  string venue   = 1;
+  string symbol  = 2;
+  bool is_snapshot = 3;
+  repeated PriceLevel bids = 4;
+  repeated PriceLevel asks = 5;
+  Timestamps ts  = 6;
+}
+
+message CandleEvent {
+  string venue   = 1;
+  string symbol  = 2;
+  string interval = 3; // "1s","1m","5m"
+  double open = 4;
+  double high = 5;
+  double low  = 6;
+  double close = 7;
+  double volume = 8;
+  Timestamps ts  = 9;
+}
+
+message TimerEvent {
+  string timer_id = 1;
+  Timestamps ts   = 2;
+}
+
+message SignalEvent {
+  string strategy_id = 1;
+  string signal_type = 2;
+  string payload_json = 3;
+  Timestamps ts = 4;
+}
+
+message OrderEvent {
+  string client_id = 1;
+  string venue     = 2;
+  string symbol    = 3;
+  string type      = 4; // market|limit|post_only|stop|stop_limit
+  string side      = 5; // buy|sell
+  double price     = 6;
+  double size      = 7;
+  string state     = 8; // created|submitted|ack|partially_filled|filled|canceled|rejected|expired
+  string reason    = 9;
+  Timestamps ts    = 10;
+}
+
+message FillEvent {
+  string client_id = 1;
+  string fill_id   = 2;
+  string venue     = 3;
+  string symbol    = 4;
+  double price     = 5;
+  double size      = 6;
+  double fee       = 7;
+  string liquidity = 8; // maker|taker
+  Timestamps ts    = 9;
+}
+
+message RiskViolationEvent {
+  string rule_id   = 1;
+  string strategy_id = 2;
+  string detail    = 3;
+  Timestamps ts    = 4;
+}
+
+message Envelope {
+  oneof event {
+    MarketTradeEvent trade = 1;
+    OrderBookUpdateEvent ob = 2;
+    CandleEvent candle = 3;
+    TimerEvent timer = 4;
+    SignalEvent signal = 5;
+    OrderEvent order = 6;
+    FillEvent fill = 7;
+    RiskViolationEvent risk = 8;
+  }
+}
